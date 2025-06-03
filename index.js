@@ -1,7 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-const { MongoClient, ServerApiVersion } = require("mongodb");
+const { MongoClient, ServerApiVersion, ObjectId } = require("mongodb");
 const app = express();
 const port = process.env.PORT || 3000;
 
@@ -25,10 +25,37 @@ async function run() {
       const result = await roomCollection.find().toArray();
       res.send(result);
     });
+
+    app.get("/room/:id", async (req, res) => {
+      const params = req.params.id;
+      const id = { _id: new ObjectId(params) };
+      const result = await roomCollection.findOne(id);
+      res.send(result);
+    });
     // add data from client to database
     app.post("/add-room", async (req, res) => {
       const body = req.body;
       const result = await roomCollection.insertOne(body);
+      res.send(result);
+    });
+
+    app.get("/featured", async (req, res) => {
+      const query = {
+        $or: [{ availability: "Available" }, { availability: true }],
+      };
+      const result = await roomCollection.find(query).toArray();
+      res.send(result);
+    });
+    app.get("/my-room/:email", async (req, res) => {
+      const email = req.params.email;
+      const query = { email: email };
+      const result = await roomCollection.find(query).toArray();
+      res.send(result);
+    });
+    app.delete("/room/:id", async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const result = await roomCollection.deleteOne(query);
       res.send(result);
     });
     // Send a ping to confirm a successful connection
