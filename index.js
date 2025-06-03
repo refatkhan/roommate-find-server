@@ -39,6 +39,7 @@ async function run() {
       res.send(result);
     });
 
+    //only available room
     app.get("/featured", async (req, res) => {
       const query = {
         $or: [{ availability: "Available" }, { availability: true }],
@@ -56,6 +57,16 @@ async function run() {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
       const result = await roomCollection.deleteOne(query);
+      res.send(result);
+    });
+    app.put("/update-room/:id", async (req, res) => {
+      const id = req.params.id;
+      const data = req.body;
+      const query = { _id: new ObjectId(id) };
+      const updatedDoc = {
+        $set: data,
+      };
+      const result = await roomCollection.updateOne(query, updatedDoc);
       res.send(result);
     });
     // Send a ping to confirm a successful connection
