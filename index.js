@@ -25,6 +25,12 @@ async function run() {
       const result = await roomCollection.find().toArray();
       res.send(result);
     });
+    // add data from client to database
+    app.post("/add-room", async (req, res) => {
+      const body = req.body;
+      const result = await roomCollection.insertOne(body);
+      res.send(result);
+    });
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log(
