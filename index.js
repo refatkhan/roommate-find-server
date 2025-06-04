@@ -25,7 +25,11 @@ async function run() {
       const result = await roomCollection.find().toArray();
       res.send(result);
     });
-
+    app.get("/room-featured", async (req, res) => {
+      const result = await roomCollection.find().limit(6).toArray();
+      res.send(result);
+    });
+    //details
     app.get("/room/:id", async (req, res) => {
       const params = req.params.id;
       const id = { _id: new ObjectId(params) };
@@ -47,19 +51,21 @@ async function run() {
       const result = await roomCollection.find(query).toArray();
       res.send(result);
     });
-    app.get("/my-room/:email", async (req, res) => {
-      const email = req.params.email;
-      const query = { email: email };
-      const result = await roomCollection.find(query).toArray();
-      res.send(result);
-    });
     app.delete("/room/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
       const result = await roomCollection.deleteOne(query);
       res.send(result);
     });
-    app.put("/update-room/:id", async (req, res) => {
+
+    app.get("/my-room/:email", async (req, res) => {
+      const email = req.params.email;
+      const query = { email: email };
+      const result = await roomCollection.find(query).toArray();
+      res.send(result);
+    });
+
+    app.put("/edit-room/:id", async (req, res) => {
       const id = req.params.id;
       const data = req.body;
       const query = { _id: new ObjectId(id) };
