@@ -21,10 +21,12 @@ const client = new MongoClient(uri, {
 async function run() {
   const roomCollection = client.db("roommate-finder").collection("room");
   try {
+    //all room api
     app.get("/all-rooms", async (req, res) => {
       const result = await roomCollection.find().toArray();
       res.send(result);
     });
+    //featured room only 6 room
     app.get("/room-featured", async (req, res) => {
       const result = await roomCollection.find().limit(6).toArray();
       res.send(result);
@@ -51,20 +53,21 @@ async function run() {
       const result = await roomCollection.find(query).toArray();
       res.send(result);
     });
+    //delete data from database
     app.delete("/room/:id", async (req, res) => {
       const id = req.params.id;
       const query = { _id: new ObjectId(id) };
       const result = await roomCollection.deleteOne(query);
       res.send(result);
     });
-
+//find room by user email
     app.get("/my-room/:email", async (req, res) => {
       const email = req.params.email;
       const query = { email: email };
       const result = await roomCollection.find(query).toArray();
       res.send(result);
     });
-
+//eidt room details
     app.put("/edit-room/:id", async (req, res) => {
       const id = req.params.id;
       const data = req.body;
@@ -76,7 +79,7 @@ async function run() {
       res.send(result);
     });
     // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
+    //await client.db("admin").command({ ping: 1 });
     console.log(
       "Pinged your deployment. You successfully connected to MongoDB!"
     );
